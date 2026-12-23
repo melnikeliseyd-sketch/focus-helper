@@ -1,0 +1,5 @@
+{"required":true,"package":"focus.mixin","compatibilityLevel":"JAVA_21","client":["StretchMixin","PacketMixin","AimMixin","LotMixin","ChatMixin","BoardMixin","ShakeMixin","AccountAccess","RealmsAccess"],"injectors":{"defaultRequire":1}}
+
+
+
+
