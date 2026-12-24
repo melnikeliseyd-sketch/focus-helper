@@ -1,5 +1,32 @@
-{"required":true,"package":"focus.mixin","compatibilityLevel":"JAVA_21","client":["StretchMixin","PacketMixin","AimMixin","LotMixin","ChatMixin","BoardMixin","ShakeMixin","AccountAccess","RealmsAccess"],"injectors":{"defaultRequire":1}}
-
-
-
-
+{
+  "required": true,
+  "package": "focus.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "AccountAccess",
+    "AimMixin",
+    "BoardMixin",
+    "ChatMixin",
+    "DropMixin",
+    "ExitMixin",
+    "FireMixin",
+    "GammaMixin",
+    "HomeMixin",
+    "HotMixin",
+    "KeysMixin",
+    "LobbyMixin",
+    "LotMixin",
+    "MaskMixin",
+    "MouseViewMixin",
+    "OrbitMixin",
+    "PacketMixin",
+    "RealmsAccess",
+    "ShakeMixin",
+    "StretchMixin",
+    "TimerMixin",
+    "ViewMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

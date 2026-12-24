@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "focus-helper",
-  "name": "focus-helper",
-  "version": "1.7.0",
-  "environment": "client",
+  "name": "focus-helper", "icon": "assets/focus-helper/icon.png",
+  "version": "1.8.4",
+  "license": "MIT", "environment": "client",
   "entrypoints": {
     "client": [
       "focus.Focus"
@@ -26,3 +26,9 @@
   ],
   "description": "Настраиваемый PvP-интерфейс для Fabric с поддержкой HolyWorld Lite."
 }
+
+
+
+
+
+
