@@ -66,6 +66,8 @@ public class Tools {
   }
  }
  public static void hit(EntityDamageS2CPacket p){
+  var self=mc().player;
+  if(self!=null&&mc().world!=null&&p.sourceCauseId()!=p.entityId()&&((p.entityId()==self.getId()&&mc().world.getEntityById(p.sourceCauseId()) instanceof PlayerEntity)||(p.sourceCauseId()==self.getId()&&mc().world.getEntityById(p.entityId()) instanceof PlayerEntity)))Extra.combat=Market.now()+1000L*Extra.value("pvp.seconds",30,5,120);
   var me=mc().player;
   if(me!=null&&p.sourceCauseId()==me.getId()&&p.entityId()!=me.getId()&&mc().world.getEntityById(p.entityId()) instanceof PlayerEntity)play();
  }
@@ -106,27 +108,31 @@ public class Tools {
   if(mode!=3)g.fill(x-a,y-gap-len,x+b,y-gap,col);
   if(mode==4)g.fill(x,y,x+1,y+1,col);
  }
- static final String[] titles={"Запасы","Перезарядки","Моя броня","Броня цели","Эффекты","Продажи","HolyWorld","Борд"};
- static final int[] xs={2,2,2,42,46,2,0},ys={82,44,65,58,27,30,15};
+ static final String[] titles={"Запасы","Перезарядки","Моя броня","Броня цели","Эффекты","Продажи","HolyWorld","Борд","Верхняя панель","Музыка"};
+ static final int[] xs={2,2,2,42,46,2,0,0,2,70},ys={82,44,65,58,27,30,15,0,2,17};
  record Box(int index,int x,int y,int w,int h){}
  static List<Box> boxes=new ArrayList<>();
- static Box box(DrawContext g,int i,int w,int h,boolean edit){
+ static Box position(DrawContext g,int i,int w,int h,boolean edit){
   w=Math.min(w,g.getScaledWindowWidth());h=Math.min(h,g.getScaledWindowHeight());
   int x=(g.getScaledWindowWidth()-w)*opt("x"+i,xs[i])/100;
   int y=(g.getScaledWindowHeight()-h)*opt("y"+i,ys[i])/100;
   if(Move.chat())y=Math.min(y,Math.max(0,g.getScaledWindowHeight()-18-h));
   var box=new Box(i,x,y,w,h);
   if(edit||Move.chat())boxes.add(box);
-  if(edit||on("bg"+i))Skin.card(g,x,y,w,h,edit?0xed242336:0xd5161523);
-  g.fill(x+1,y+5,x+3,y+h-5,i==2||i==3?0xffff858e:Skin.accent);
+
   return box;
+ }
+ static Box box(DrawContext g,int i,int w,int h,boolean edit){
+  var b=position(g,i,Math.max(w,Math.max(96,mc().textRenderer.getWidth(titles[i])+27)),h+Clouds.HEAD,edit);
+  Clouds.header(g,i,b.x,b.y,b.w,b.h,edit||on("bg"+i));
+  return new Box(i,b.x,b.y+Clouds.HEAD,b.w,b.h-Clouds.HEAD);
  }
  static void text(DrawContext g,String s,int x,int y){g.drawText(mc().textRenderer,s,x,y,0xfff6f5ff,false);}
  static void lines(DrawContext g,int i,List<String> lines,boolean edit){
   if(lines.isEmpty()||!edit&&!on("widget"+i))return;
   int w=lines.stream().mapToInt(mc().textRenderer::getWidth).max().orElse(0)+12;
   var b=box(g,i,w,lines.size()*11+6,edit);int y=b.y+4;
-  for(var s:lines){if(y+8>b.y+b.h)break;text(g,s,b.x+6,y);y+=11;}
+  for(var s:lines){if(y+8>b.y+b.h)break;text(g,mc().textRenderer.trimToWidth(s,b.w-11),b.x+6,y);y+=11;}
  }
  static final EquipmentSlot[] armor={EquipmentSlot.HEAD,EquipmentSlot.CHEST,EquipmentSlot.LEGS,EquipmentSlot.FEET};
  static final String[] parts={"Шлем","Нагрудник","Поножи","Ботинки"};
@@ -137,13 +143,14 @@ public class Tools {
    int remaining=(int)Math.ceil(100d*(stack.getMaxDamage()-stack.getDamage())/stack.getMaxDamage());
    if(remaining<=opt("threshold"+i,opt("threshold",20)))rows.add((i==2?"Вы":"Цель")+" · "+parts[j]+" §c"+remaining+"%");
   }
-  if((edit||Panel.sample(i))&&rows.isEmpty())rows.add(titles[i]+" §7· пример");
+  if((edit||Panel.sample(i))&&rows.isEmpty())rows.add("Шлем §c15%");
   lines(g,i,rows,edit);
  }
  static final Item[] stock={Items.TOTEM_OF_UNDYING,Items.ENDER_PEARL,Items.GOLDEN_APPLE,Items.ENCHANTED_GOLDEN_APPLE};
  static void hud(DrawContext g,boolean edit){
   var c=mc();var p=c.player;if(p==null)return;
 
+  Clouds.status(g,edit);PlayerBox.hud(g,edit);
   if(on("widget0")||edit){
    var b=box(g,0,172,22,edit);int x=b.x+4;
    for(var item:stock){
@@ -173,12 +180,15 @@ public class Tools {
    int s=(effect.getDuration()+19)/20;
    effects.add(effect.getEffectType().value().getName().getString()+" "+(effect.getAmplifier()+1)+" §b"+(effect.isInfinite()?"∞":String.format(Locale.ROOT,"%d:%02d",s/60,s%60)));
   }
-  if((edit||Panel.sample(4))&&effects.isEmpty())effects.add("Эффекты §7· пример");
+  if((edit||Panel.sample(4))&&effects.isEmpty())effects.add("Сила II §b1:30");
   lines(g,4,effects,edit);
-  if(edit||Panel.sample(5)||Holy.onServer())lines(g,5,List.of("Продажи ("+sales+") §a"+Market.fmt(money)+" $"),edit);
+  if(edit||Panel.sample(5)||Holy.onServer())lines(g,5,List.of("Сделок: "+sales+"  §a"+Market.fmt(money)+" $"),edit);
   if(edit)Holy.hud(g,true);
  }
 }
+
+
+
 
 
 

@@ -61,14 +61,14 @@ public class Holy {
   if(preview||v[26]>0)lines.add("§b"+Market.status);
   if(lines.isEmpty())return;
   float scale=v[25]/10f;
-  int w=lines.stream().mapToInt(font::getWidth).max().orElse(0)+10,h=lines.size()*12+5;
+  int w=Math.max(96,lines.stream().mapToInt(font::getWidth).max().orElse(0)+12),h=lines.size()*12+5+Clouds.HEAD;
   float x=4+Math.max(0,g.getScaledWindowWidth()-w*scale-8)*v[23]/100f;
   float y=4+Math.max(0,g.getScaledWindowHeight()-h*scale-8)*v[24]/100f;
   if(Move.chat())y=Math.min(y,Math.max(0,g.getScaledWindowHeight()-18-h*scale));
   if(preview||Move.chat())Tools.boxes.add(new Tools.Box(6,(int)x,(int)y,(int)(w*scale),(int)(h*scale)));
   var m=g.getMatrices();m.pushMatrix();m.translate(x,y);m.scale(scale,scale);
-  if(v[15]>0||Move.chat()||preview)Skin.card(g,0,0,w,h,0xd5161523);
-  for(int i=0;i<lines.size();i++)g.drawText(font,lines.get(i),5,4+12*i,0xffffffff,false);
+  Clouds.header(g,6,0,0,w,h,v[15]>0||Move.chat()||preview);
+  for(int i=0;i<lines.size();i++)g.drawText(font,lines.get(i),6,Clouds.HEAD+4+12*i,0xffffffff,false);
   m.popMatrix();
  }
  static boolean onServer(){
@@ -78,6 +78,7 @@ public class Holy {
   return host.matches("([a-z0-9-]+[.])*holyworld[.](ru|me)");
  }
 }
+
 
 
 

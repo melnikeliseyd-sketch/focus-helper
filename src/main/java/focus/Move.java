@@ -28,7 +28,7 @@ public final class Move {
  public static boolean start(Click click){
   if(click.button()!=0)return false;
   if(chat()&&click.y()>=Tools.mc().getWindow().getScaledHeight()-16)return false;
-  var b=target(click.x(),click.y());if(b==null)return false;
+  var b=target(click.x(),click.y());if(b==null)return false;if(PlayerBox.click(b,click.x(),click.y()))return true;
   moved=false;drag=b;dx=click.x()-b.x();dy=click.y()-b.y();return true;
  }
  public static void stop(){
@@ -67,6 +67,7 @@ public final class Move {
   }
  }
 }
+
 
 
 

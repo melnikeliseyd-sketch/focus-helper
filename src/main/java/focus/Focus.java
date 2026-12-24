@@ -28,7 +28,8 @@ public class Focus implements ClientModInitializer {
  static int profile=1;
  static Properties prefs=new Properties();
  static int opt(String key,int fallback){
-  try{return Integer.parseInt(prefs.getProperty(key));}catch(Exception e){return fallback;}
+  String raw=prefs.getProperty(key);if(raw==null)return fallback;
+  try{return Integer.parseInt(raw);}catch(Exception e){return fallback;}
  }
  static void put(String key,int n){prefs.setProperty(key,Integer.toString(n));}
  static void start(){
@@ -70,18 +71,18 @@ public class Focus implements ClientModInitializer {
    if(Math.abs(top-p.getY())>.03||eye.y<=top)continue;
    var center=new net.minecraft.util.math.Vec3d(pos.getX()+.5,top+.035,pos.getZ()+.5);
    if(c.world.raycast(new net.minecraft.world.RaycastContext(eye,center,net.minecraft.world.RaycastContext.ShapeType.COLLIDER,net.minecraft.world.RaycastContext.FluidHandling.NONE,me)).getType()!=net.minecraft.util.hit.HitResult.Type.MISS)continue;
-   var dust=new net.minecraft.particle.DustParticleEffect(colors[v[20]]&0xffffff,.75f);
+   var dust=new net.minecraft.particle.DustParticleEffect(Social.friend(p.getName().getString())?0x53f5a1:colors[v[20]]&0xffffff,.75f);
    for(int a=-1;a<=1;a++)for(int b=-1;b<=1;b++)if(a!=0||b!=0)
     c.world.addParticleClient(dust,center.x+.41*a,center.y,center.z+.41*b,0,0,0);
   }
  }
  boolean down;
  public void onInitializeClient(){
-  start();Skin.refresh();Accounts.register();Holy.register();Tools.register();Move.register();Rings.register();
+  start();Skin.refresh();PlayerBox.scan();Accounts.register();Holy.register();Tools.register();Move.register();Rings.register();
   ClientTickEvents.END_CLIENT_TICK.register(c->{
    boolean press=InputUtil.isKeyPressed(c.getWindow(),344);
    if(press&&!down&&c.currentScreen==null&&c.player!=null)c.setScreen(new Panel(-1));else if(press&&!down&&c.currentScreen instanceof Panel panel)panel.close();
-   down=press;Holy.tick(c);Tools.tick(c);markBlocks(c);
+   down=press;Extra.tick();PlayerBox.tick();Holy.tick(c);Social.tick(c);Tools.tick(c);markBlocks(c);
   });
   HudRenderCallback.EVENT.register((g,t)->{
    MinecraftClient c=MinecraftClient.getInstance();
@@ -110,7 +111,9 @@ public class Focus implements ClientModInitializer {
    }
    if(Modules.active(4)&&v[18]>0&&c.crosshairTarget instanceof EntityHitResult h&&h.getEntity() instanceof PlayerEntity hidden&&eligible(c,hidden)){
     int y=g.getScaledWindowHeight()/2+Math.max(8,v[1]>0?v[2]:0)+v[13]+6*v[12]*v[1];
-    line(g,g.getScaledWindowWidth()/2,y,String.format(Locale.ROOT,"%.1f / %.0f ХП",hidden.getHealth(),hidden.getMaxHealth()),0xffffcf55);
+    boolean ally=Social.friend(hidden.getName().getString());
+    if(opt("invis.label",1)>0){int x=g.getScaledWindowWidth()/2,col=ally?0xff53f5a1:Skin.accent;g.fill(x-4,y,x+5,y+1,col);g.fill(x-4,y+3,x+5,y+4,col);g.fill(x-5,y+1,x-4,y+3,col);g.fill(x+5,y+1,x+6,y+3,col);y=line(g,x,y+6,hidden.getName().getString(),col);}
+    line(g,g.getScaledWindowWidth()/2,y,String.format(Locale.ROOT,"%.1f / %.0f ХП",hidden.getHealth(),hidden.getMaxHealth()),ally?0xff53f5a1:0xffffcf55);
    }
    draw(g,g.getScaledWindowWidth()/2,g.getScaledWindowHeight()/2,state,target==null?null:target.getName().getString(),target==null?0:target.getHealth(),target==null?20:target.getMaxHealth(),target==null?0:target.getAbsorptionAmount(),distance,me.getAttackCooldownProgress(0));
   });
@@ -142,6 +145,11 @@ public class Focus implements ClientModInitializer {
   g.drawCenteredTextWithShadow(font,s,x,y,color);return y+12;
  }
 }
+
+
+
+
+
 
 
 

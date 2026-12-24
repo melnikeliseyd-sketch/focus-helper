@@ -26,14 +26,6 @@ final class Identity {
   var id=UUID.nameUUIDFromBytes(("OfflinePlayer:"+name).getBytes(StandardCharsets.UTF_8));
   return new Identity(new Session(name,id,"0",Optional.empty(),Optional.empty()),UserApiService.OFFLINE,CompletableFuture.completedFuture(UserApiService.OFFLINE_PROPERTIES),CompletableFuture.completedFuture(null),ProfileKeys.MISSING,Long.MAX_VALUE);
  }
- static Identity online(MinecraftClient c,String name,UUID id,String token,long exp)throws Exception{
-  var api=new YggdrasilAuthenticationService(c.getNetworkProxy()).createUserApiService(token);
-  var props=api.fetchProperties();
-  var s=new Session(name,id,token,Optional.empty(),Optional.empty());
-  var result=c.getApiServices().sessionService().fetchProfile(id,true);
-  if(result==null)throw new IllegalStateException();
-  return new Identity(s,api,CompletableFuture.completedFuture(props),CompletableFuture.completedFuture(result),ProfileKeys.create(api,s,c.runDirectory.toPath()),exp);
- }
  void activate(MinecraftClient c){
   if(c.world!=null||c.getNetworkHandler()!=null||!(c.currentScreen instanceof Accounts))throw new IllegalStateException();
   var old=original(c);
@@ -51,3 +43,4 @@ final class Identity {
   old.close();
  }
 }
+
