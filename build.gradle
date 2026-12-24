@@ -1,5 +1,5 @@
 plugins { id 'fabric-loom' version '1.14.10' }
-version = '1.7.0'
+version = '1.8.4'
 group = 'focus'
 dependencies {
  minecraft 'com.mojang:minecraft:1.21.11'
@@ -8,6 +8,11 @@ dependencies {
  modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.7+1.21.11'
 }
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 21 }
+
+
+
+
+
 
 
 
